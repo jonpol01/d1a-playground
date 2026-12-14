@@ -14,6 +14,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- **D1A pinned to `60c190c8`** (d1a#454): chat no longer sends Gemma 4's thought channel
+  (`<|channel>thought ... <channel|>`) as the answer. The model sometimes writes it with thinking off. It now comes back
+  as `reasoning_content`, in a stream as one chunk before the tool calls, and a tool call written inside it is not a call.
+  Answers are unchanged. The quality gate on the D1A-E4B-it QAT build, base `bcfa802f`, answered bit for bit the same on
+  every demo (photos, voice and video included) and on the labeler replay: 0 flips, max |dp| 0, 271 requests. All-text
+  latency was 1.0021 against a base/base floor of 1.0018. No dependency changes.
 - **D1A pinned to `8653632f`** (d1a#450, with #445, #446 and #448):
   - A routes file can set `"tools": false` on the large model's target. A chat that carries `tools` (an agent's turn)
     is then answered by D1A instead of going to a large model served without tool calling, which refuses it with HTTP 400.
