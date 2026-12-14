@@ -14,6 +14,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- **D1A pinned to `8653632f`** (d1a#450, with #445, #446 and #448):
+  - A routes file can set `"tools": false` on the large model's target. A chat that carries `tools` (an agent's turn)
+    is then answered by D1A instead of going to a large model served without tool calling, which refuses it with HTTP 400.
+  - Chat streams the text before tool calls, and a client can opt out of routing per request with `x-d1a-route: none`.
+  - The review route takes `max_in_flight`.
+  - filelock moves from 4.2.4 to 4.3.0.
+
+  Answers are unchanged. The quality gate on the D1A-E4B-it QAT build, base `1cc8a129`, answered bit for bit the same
+  on every demo (photos, voice and video included) and on the labeler replay: 0 flips, max |dp| 0, 271 requests.
+  All-text latency was 1.0014 against a base/base floor of 0.9978.
 - **D1A pinned to `1cc8a129`** (d1a#440): `GET /v1/models` shows each chat route's state (ready, busy or
   offline, with slots in use and chats waiting) and `route_rule`, the routing rule's thresholds at the routing
   temperature, which the routing demo's chips and decision read. Answers are unchanged: the quality gate on the
