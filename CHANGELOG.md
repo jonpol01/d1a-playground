@@ -19,7 +19,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
     is then answered by D1A instead of going to a large model served without tool calling, which refuses it with HTTP 400.
   - Chat streams the text before tool calls, and a client can opt out of routing per request with `x-d1a-route: none`.
   - The review route takes `max_in_flight`.
-  - filelock moves from 4.2.4 to 4.3.0.
+  - d1a's own lock file moves filelock from 4.2.4 to 4.3.0. The playground installs with
+    `scripts/d1a-constraints.txt`, which keeps filelock 4.0.7, so the installed environment is unchanged.
 
   Answers are unchanged. The quality gate on the D1A-E4B-it QAT build, base `1cc8a129`, answered bit for bit the same
   on every demo (photos, voice and video included) and on the labeler replay: 0 flips, max |dp| 0, 271 requests.
