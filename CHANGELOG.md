@@ -12,7 +12,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **`HW_STATS_URL`: the hardware monitor can read the GPU from a stats service on the host** (Linux). A container that
+  serves the web app then needs no GPU access of its own. The service answers
+  `{"gpu": {"name", "utilPct", "memUsedBytes", "memTotalBytes", "tempC", "powerW"}}`; other fields never reach the page.
+  Unset, `nvidia-smi` is used as before.
+
 ### Changed
+
+- **The notice for paused photo, voice and video demos says what ends the pause:** more free memory on the machine that
+  serves the page, not just waiting.
 
 - **D1A pinned to `60c190c8`** (d1a#454): chat no longer sends Gemma 4's thought channel
   (`<|channel>thought ... <channel|>`) as the answer. The model sometimes writes it with thinking off. It now comes back

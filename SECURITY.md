@@ -115,7 +115,7 @@ For example: script injection through a demo's input or a loaded pull request, a
   the lab. Its server starts containers, so run it bound to `127.0.0.1`, let it answer only the host
   names the playground is opened under, and on a shared host let it run only its own scripted steps, not commands a
   visitor types.
-- **`/api/hw` runs fixed system commands** (`lsof`, `ioreg`, `memory_pressure`, `sysctl`, `footprint`, `nvidia-smi`) with fixed arguments. No request input reaches them.
+- **`/api/hw` runs fixed system commands** (`lsof`, `ioreg`, `memory_pressure`, `sysctl`, `footprint`, `nvidia-smi`) with fixed arguments. No request input reaches them. With `HW_STATS_URL` set (Linux), it reads the GPU part from that one address instead of running `nvidia-smi`, and passes on only the name, load, memory, temperature and power.
 - **What leaves your machine:**
   - Text, photos and voice clips you enter go only to your model server.
   - The PR labeler's "load from GitHub" fetches public pull requests from `api.github.com` directly in your browser, without a token.

@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import os from "node:os";
 import { modelApiUrl } from "@/lib/guard";
-import { chipName, type Hw } from "@/lib/hw";
+import { chipName, statsGpu, type Hw } from "@/lib/hw";
 
 // Live machine stats for the hardware monitor, read from the host that runs this app (and, when MODEL_API is local,
 // the model server's process). Only cheap, unprivileged commands; each has a short timeout, a missing tool or a
@@ -11,6 +11,8 @@ export const dynamic = "force-dynamic";
 
 const CACHE_MS = 1500;
 const MODEL_API = modelApiUrl();
+// Optional: a stats service on the host. A container without the GPU can then still show it, without nvidia-smi inside.
+const HW_STATS_URL = process.env.HW_STATS_URL ?? "";
 let cached: { at: number; value: Promise<Hw> } | null = null;
 
 function run(cmd: string, args: string[], timeout = 1500): Promise<string | null> {
@@ -67,10 +69,20 @@ async function mac(base: Hw): Promise<Hw> {
   };
 }
 
+async function serviceGpu(): Promise<Hw["gpu"] | null> {
+  try {
+    const res = await fetch(HW_STATS_URL, { signal: AbortSignal.timeout(1500), redirect: "error", cache: "no-store" });
+    return res.ok ? statsGpu(await res.json()) : null;
+  } catch {
+    return null;
+  }
+}
+
 async function linux(base: Hw): Promise<Hw> {
   const target = serverTarget();
-  const [smi, meminfo, product, pid] = await Promise.all([
-    run("nvidia-smi", ["--query-gpu=name,utilization.gpu,memory.used,memory.total,temperature.gpu,power.draw", "--format=csv,noheader,nounits"]),
+  const [service, smi, meminfo, product, pid] = await Promise.all([
+    HW_STATS_URL ? serviceGpu() : null,
+    HW_STATS_URL ? null : run("nvidia-smi", ["--query-gpu=name,utilization.gpu,memory.used,memory.total,temperature.gpu,power.draw", "--format=csv,noheader,nounits"]),
     readFile("/proc/meminfo", "utf8").catch(() => null),
     readFile("/sys/class/dmi/id/product_name", "utf8").catch(() => null),
     target.local ? serverPid(target.port) : Promise.resolve(null),
@@ -85,11 +97,11 @@ async function linux(base: Hw): Promise<Hw> {
     chip: chipName(base.chip, product),
     memFreePct: total && avail != null ? Math.round((avail / total) * 100) : null,
     swapUsedBytes: swapTotal != null && swapFree != null ? (swapTotal - swapFree) * 1024 : null,
-    gpu: g && g.length >= 6 ? {
+    gpu: service ?? (g && g.length >= 6 ? {
       name: g[0] || null, cores: null, utilPct: num(g[1]),
       memUsedBytes: num(g[2]) != null ? num(g[2])! * UNITS.MB : null, memTotalBytes: num(g[3]) != null ? num(g[3])! * UNITS.MB : null,
       tempC: num(g[4]), powerW: num(g[5]),
-    } : base.gpu,
+    } : base.gpu),
     server: { local: target.local, pid, memBytes: rss != null ? rss * 1024 : null },
   };
 }

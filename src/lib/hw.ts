@@ -20,6 +20,18 @@ export function chipName(model: string | null | undefined, product: string | nul
   return p || null;
 }
 
+/** The GPU part of a stats service's answer (HW_STATS_URL): {"gpu": {"name", "utilPct", "memUsedBytes", "memTotalBytes",
+ * "tempC", "powerW"}}. Only these fields are taken, each only as the type the page shows; null when there is no GPU part. */
+export function statsGpu(answer: unknown): Hw["gpu"] | null {
+  const g = (answer as { gpu?: unknown } | null)?.gpu as Record<string, unknown> | null | undefined;
+  if (!g || typeof g !== "object") return null;
+  const n = (key: string) => (typeof g[key] === "number" && Number.isFinite(g[key]) ? g[key] : null);
+  return {
+    name: typeof g.name === "string" && g.name.trim() ? g.name.trim().slice(0, 80) : null, cores: null, utilPct: n("utilPct"),
+    memUsedBytes: n("memUsedBytes"), memTotalBytes: n("memTotalBytes"), tempC: n("tempC"), powerW: n("powerW"),
+  };
+}
+
 /** Memory in use on the machine that runs this app, from its total and free share. */
 export function hostMemUsedBytes(hw: Pick<Hw, "ramBytes" | "memFreePct">): number | null {
   return hw.memFreePct == null ? null : Math.round(hw.ramBytes * (1 - hw.memFreePct / 100));
