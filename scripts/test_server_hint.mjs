@@ -25,4 +25,6 @@ test("a media pause is a 503 whose JSON body says paused; nothing else is", () =
     "502: D1A server: connect ECONNREFUSED 127.0.0.1:8010", "Failed to fetch", '503: {"paused": "yes"}'])
     assert.ok(!isMediaPaused(msg), msg);
   assert.ok(!MEDIA_PAUSED.en.includes("demo.sh") && !MEDIA_PAUSED.ja.includes("demo.sh"));
+  // it says what ends the pause: free memory, not the passing of time
+  assert.ok(MEDIA_PAUSED.en.includes("when more memory is free") && MEDIA_PAUSED.ja.includes("メモリに空きができると"));
 });
